@@ -34,8 +34,8 @@ body { background: var(--cream); color: var(--charcoal); font-family: var(--font
 
 /* ── CURSOR ── */
 @media (pointer: fine) { body { cursor: none; } #c-dot, #c-ring { display: block; } }
-#c-dot { display: none; position: fixed; width: 7px; height: 7px; background: var(--sand); border-radius: 50%; pointer-events: none; z-index: 9999; transform: translate(-50%,-50%); }
-#c-ring { display: none; position: fixed; width: 36px; height: 36px; border: 1.5px solid rgba(200,169,110,0.5); border-radius: 50%; pointer-events: none; z-index: 9998; transform: translate(-50%,-50%); transition: width .35s, height .35s, border-color .35s; }
+#c-dot { display: none; position: fixed; top: 0; left: 0; width: 7px; height: 7px; background: var(--sand); border-radius: 50%; pointer-events: none; z-index: 9999; will-change: transform; }
+#c-ring { display: none; position: fixed; top: 0; left: 0; width: 36px; height: 36px; border: 1.5px solid rgba(200,169,110,0.5); border-radius: 50%; pointer-events: none; z-index: 9998; will-change: transform; transition: width .35s, height .35s, border-color .35s; }
 @media (pointer: fine) { body:has(a:hover) #c-ring, body:has(button:hover) #c-ring { width: 56px; height: 56px; border-color: var(--sand); } }
 
 /* ── LOADER ── */
@@ -1007,14 +1007,12 @@ window.addEventListener('load', () => {
 const cDot = document.getElementById('c-dot');
 const cRing = document.getElementById('c-ring');
 if (window.matchMedia('(pointer: fine)').matches) {
-  let mx=0,my=0,rx=0,ry=0;
-  document.addEventListener('mousemove', e => {
-    mx=e.clientX; my=e.clientY;
-    cDot.style.left=mx+'px'; cDot.style.top=my+'px';
-  });
+  let mx=-100, my=-100, rx=-100, ry=-100;
+  document.addEventListener('mousemove', e => { mx=e.clientX; my=e.clientY; });
   (function anim() {
     rx += (mx-rx)*.12; ry += (my-ry)*.12;
-    cRing.style.left=rx+'px'; cRing.style.top=ry+'px';
+    cDot.style.transform  = `translate(${mx - 3.5}px, ${my - 3.5}px)`;
+    cRing.style.transform = `translate(${rx - 18}px, ${ry - 18}px)`;
     requestAnimationFrame(anim);
   })();
 }
